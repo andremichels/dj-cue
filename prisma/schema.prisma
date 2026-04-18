@@ -66,3 +66,57 @@ model Connection {
 
   @@unique([trackAId, trackBId])
 }
+
+model Track {
+  id           String   @id @default(cuid())
+  title        String
+  artist       String
+  album        String?
+  bpm          Float?
+  key          String?
+  energy       Int?
+  genre        String?
+  duration     Int?
+  appleMusicId String?  @unique
+  spotifyId    String?  @unique
+  waveformUrl  String?
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  playlists    TrackPlaylist[]
+  connectionsA Connection[]    @relation("TrackA")
+  connectionsB Connection[]    @relation("TrackB")
+}
+
+model Playlist {
+  id   String @id @default(cuid())
+  name String
+
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  tracks    TrackPlaylist[]
+}
+
+model TrackPlaylist {
+  track      Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  trackId    String
+  playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  playlistId String
+  addedAt    DateTime @default(now())
+
+  @@id([trackId, playlistId])
+}
+
+model Connection {
+  id                String  @id @default(cuid())
+  trackA            Track   @relation("TrackA", fields: [trackAId], references: [id], onDelete: Cascade)
+  trackAId          String
+  trackB            Track   @relation("TrackB", fields: [trackBId], references: [id], onDelete: Cascade)
+  trackBId          String
+  compatibilityScore Float
+
+  createdAt DateTime @default(now())
+
+  @@unique([trackAId, trackBId])
+}
